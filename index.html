@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إرث الأجنحة الملكية | 62 عاماً</title>
+    <link rel="icon" href="imgs/RJ-logo-gold.png" type="image/png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap');
+
+        :root {
+            --bg-paper: #F2F0E9;
+            --ink-black: #2b2b2b;
+            --rj-red: #8A1538;
+            --rj-gold: #C09643;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-paper);
+            color: var(--ink-black);
+            font-family: 'Amiri', serif;
+            overflow-x: hidden;
+        }
+
+        .paper-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.08; pointer-events: none;
+            background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png");
+            z-index: 999;
+        }
+
+        /* --- Hero --- */
+        .hero-section {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            position: relative; z-index: 20;
+        }
+        .rj-logo-wrapper { width: 140px; margin-bottom: 1.5rem; opacity: 0; transform: translateY(-20px); mix-blend-mode: multiply; }
+        .rj-logo-wrapper img { width: 100%; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: 5rem; line-height: 1; margin: 0; color: var(--rj-gold); mix-blend-mode: multiply; opacity: 0; transform: translateY(30px); }
+        .hero-subtitle { font-size: 1.8rem; margin-top: 1rem; letter-spacing: 2px; opacity: 0; transform: translateY(30px); }
+        .scroll-indicator { position: absolute; bottom: 50px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 3px; opacity: 0; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+
+        /* --- Background --- */
+        .pinned-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; z-index: 1; }
+        .year-counter { font-family: 'Playfair Display', serif; font-size: 20vw; color: var(--ink-black); opacity: 0.05; transition: color 1s ease; }
+
+        /* --- Story --- */
+        .story-container { position: relative; z-index: 10; padding-bottom: 10vh; overflow: hidden; }
+        .path-svg-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+        #flight-path-svg { height: 100%; width: 100%; overflow: visible; }
+        .flight-line { fill: none; stroke: var(--ink-black); stroke-width: 2; stroke-dasharray: 10 10; opacity: 0.3; }
+        .plane-icon { position: absolute; top: 0; left: 0; width: 60px; height: 60px; z-index: 20; color: var(--ink-black); mix-blend-mode: multiply; }
+
+        /* --- Milestones --- */
+        .milestone-row {
+            display: flex; justify-content: space-between; align-items: center;
+            min-height: 80vh; padding: 0 10%; margin-bottom: 10vh; position: relative;
+        }
+        .milestone-row:nth-child(even) { flex-direction: row-reverse; }
+
+        /* ---- Pulse ------- */
+        .huge-pulse-effect {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 0; height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(138, 21, 56, 0.6) 0%, rgba(138, 21, 56, 0) 70%);
+            z-index: -1; 
+            pointer-events: none;
+        }
+
+        .milestone-content { width: 45%; opacity: 0; position: relative; z-index: 2; }
+
+        .milestone-img-wrapper {
+            width: 45%; position: relative;
+            clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); 
+            transition: clip-path 1.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: 2;
+        }
+        .reveal-ink .milestone-img-wrapper { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+
+        .milestone-img {
+            width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+            box-shadow: 20px 20px 0 rgba(0,0,0,0.1); border: 5px solid white;
+            transform: scale(1.2); transition: transform 1.5s ease, filter 1s ease;
+        }
+        .reveal-ink .milestone-img { transform: scale(1); }
+
+        .text-box h2 { font-size: 3rem; margin: 0 0 1rem; font-weight: 700; }
+        .text-box p { font-size: 1.3rem; line-height: 1.7; }
+
+        /* --- Footer --- */
+        footer {
+            position: relative; z-index: 20; padding: 4rem 2rem 2rem; text-align: center; margin-top: 5rem;
+            border-top: 2px dashed rgba(43, 43, 43, 0.3);
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.03));
+        }
+        .footer-brand h3 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rj-red); margin: 0 0 1rem; }
+        .footer-desc { max-width: 500px; margin: 0 auto 2rem; font-size: 1.1rem; opacity: 0.8; }
+        .footer-socials { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; }
+        .social-btn {
+            width: 50px; height: 50px; border: 1px solid var(--ink-black); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--ink-black); text-decoration: none; transition: all 0.3s ease;
+        }
+        .social-btn:hover { background-color: var(--rj-red); border-color: var(--rj-red); color: white; transform: translateY(-5px); }
+        .copyright { font-size: 0.9rem; opacity: 0.6; margin-top: 2rem; }
+
+        @media (max-width: 768px) {
+            .milestone-row, .milestone-row:nth-child(even) { flex-direction: column; text-align: center; justify-content: center; }
+            .milestone-content, .milestone-img-wrapper { width: 100%; margin-bottom: 2rem; }
+            .hero-title { font-size: 3rem; }
+            .year-counter { font-size: 30vw; top: 20%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="paper-overlay"></div>
+    <div class="pinned-bg"><div class="year-counter">1963</div></div>
+
+    <section class="hero-section">
+        <div class="rj-logo-wrapper"><img src="imgs/RJ-logo-gold.png" alt="RJ Logo"></div>
+        <h1 class="hero-title">القصة الملكية</h1>
+        <p class="hero-subtitle">62 عاماً من التحليق في سماء المجد</p>
+        <div class="scroll-indicator">تصفح الإرث</div>
+    </section>
+
+    <div class="story-container">
+        <div class="path-svg-container">
+            <svg id="flight-path-svg" viewBox="0 0 1000 4000" preserveAspectRatio="none">
+                <path id="flightPath" class="flight-line" 
+                      d="M 500 0 C 500 200, 200 400, 200 800 C 200 1200, 800 1400, 800 1800 C 800 2200, 200 2400, 200 2800 C 200 3200, 500 3400, 500 4000" />
+            </svg>
+        </div>
+        <div class="plane-icon">
+            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M256,48C256,48,256,48,256,48C244.9,48,236,56.9,236,68V180L68.6,263.8C60.8,267.7,56,275.7,56,284.4V304C56,310.6,61.4,316,68,316C70.6,316,73.2,315.2,75.4,313.7L236,204V364L199.1,391.7C194.2,395.4,191.4,401.3,191.4,407.4V424C191.4,428.4,195,432,199.4,432H312.6C317,432,320.6,428.4,320.6,424V407.4C320.6,401.3,317.8,395.4,312.9,391.7L276,364V204L436.6,313.7C438.8,315.2,441.4,316,444,316C450.6,316,456,310.6,456,304V284.4C456,275.7,451.2,267.7,443.4,263.8L276,180V68C276,56.9,267.1,48,256,48z" fill="currentColor"/></svg>
+        </div>
+
+        <div class="milestone-row" data-year="1963" data-color="bw">
+            <div class="milestone-content text-box">
+                <h2>البداية: عالية</h2>
+                <p>بإرادة ملكية سامية، انطلقت الخطوط الجوية "عالية" لتربط الأردن بالعالم.</p>
+            </div>
+            <div class="milestone-img-wrapper"><img src="https://i.pinimg.com/236x/6d/f1/31/6df131db6bfd0f36c3ba4ed818e4014e.jpg" class="milestone-img"></div>
+        </div>
+
+        <div class="milestone-row" data-year="1975" data-color="sepia">
+            <div class="milestone-content text-box">
+                <h2>عصر الجيت</h2>
+                <p>دخول الطائرات النفاثة العملاقة وتوسيع شبكة الخطوط لتشمل القارات.</p>
+            </div>
+            <div class="milestone-img-wrapper"><img src="https://pbs.twimg.com/media/BcFWmpwCcAAoAtV.jpg" class="milestone-img"></div>
+        </div>
+
+        <div class="milestone-row" data-year="1986" data-color="red-start">
+            <div class="huge-pulse-effect"></div>
+            
+            <div class="milestone-content text-box">
+                <h2 style="color: var(--rj-red)">التاج الملكي</h2>
+                <p>إطلاق الهوية الجديدة "الملكية الأردنية"، واعتماد الألوان التي نفخر بها.</p>
+            </div>
+            <div class="milestone-img-wrapper">
+                <img src="https://i.pinimg.com/736x/00/d9/bb/00d9bb5f700237bf3243c1d6d77cb108.jpg" class="milestone-img">
+            </div>
+        </div>
+
+        <div class="milestone-row" data-year="2025" data-color="full-red">
+            <div class="milestone-content text-box">
+                <h2 style="color: var(--rj-red)">رؤية المستقبل</h2>
+                <p>بأسطول حديث وخدمات رقمية مبتكرة، نواصل التحليق نحو آفاق جديدة.</p>
+            </div>
+            <div class="milestone-img-wrapper"><img src="https://i.pinimg.com/1200x/73/47/ad/7347ad343359ed665c5936f682576be6.jpg" class="milestone-img"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-brand"><h3>WEBLIXITY</h3></div>
+        <p class="footer-desc">نحول الأفكار الإبداعية إلى تجارب رقمية خالدة.</p>
+        <div class="footer-socials">
+            <a href="https://www.instagram.com/weblixity/" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.facebook.com/profile.php?id=61577952342783" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fab fa-facebook-f"></i></a>
+            <a href="mailto:info@weblixity.com" class="social-btn"><i class="fas fa-envelope"></i></a>
+            <a href="https://weblixity.com/" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fas fa-globe"></i></a>
+        </div>
+        <div class="copyright">&copy; جميع الحقوق محفوظة WEBLIXITY 2025</div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+        const lenis = new Lenis({ duration: 1.5, smooth: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+
+        // Intro
+        const tlHero = gsap.timeline();
+        tlHero.fromTo(".year-counter", { innerText: 1963 }, { innerText: 2025, duration: 2.5, snap: { innerText: 1 }, ease: "power2.inOut" }, 0);
+        tlHero.to(".rj-logo-wrapper", { opacity: 0.8, y: 0, duration: 1.5, ease: "power3.out" }, 0.5)
+              .to(".hero-title", { opacity: 1, y: 0, duration: 1.2, ease: "power4.out" }, "-=1")
+              .to(".hero-subtitle", { opacity: 1, y: 0, duration: 1 }, "-=0.8")
+              .to(".scroll-indicator", { opacity: 1, duration: 1 }, "-=0.5");
+
+        // Plane
+        gsap.to(".plane-icon", {
+            scrollTrigger: { trigger: ".story-container", start: "top top", end: "bottom bottom", scrub: 1 },
+            motionPath: { path: "#flightPath", align: "#flightPath", autoRotate: 90, alignOrigin: [0.5, 0.6] }, ease: "none"
+        });
+
+        // Milestones
+        const rows = document.querySelectorAll('.milestone-row');
+        const yearCounter = document.querySelector('.year-counter');
+        const planeIcon = document.querySelector('.plane-icon');
+
+        rows.forEach((row, index) => {
+            const isEven = index % 2 === 0;
+            const xVal = isEven ? -50 : 50; 
+
+            // Text
+            gsap.fromTo(row.querySelector('.milestone-content'), 
+                { opacity: 0, x: xVal }, { opacity: 1, x: 0, duration: 1, scrollTrigger: { trigger: row, start: "top 70%", end: "top 40%", toggleActions: "play none none reverse" } }
+            );
+
+            // Ink
+            ScrollTrigger.create({
+                trigger: row, start: "top 60%", 
+                onEnter: () => { row.classList.add('reveal-ink'); updateTheme(row); },
+                onLeaveBack: () => { row.classList.remove('reveal-ink'); },
+                onEnterBack: () => updateTheme(row)
+            });
+        });
+
+        function updateTheme(section) {
+            const year = section.getAttribute('data-year');
+            const colorType = section.getAttribute('data-color');
+            const img = section.querySelector('img');
+
+            gsap.to(yearCounter, { innerText: year, duration: 0.8, snap: { innerText: 1 }, overwrite: true });
+
+            if (colorType === 'bw' || colorType === 'sepia') {
+                gsap.to([yearCounter, planeIcon], { color: "#2b2b2b" });
+                gsap.to(img, { filter: "grayscale(100%) contrast(1.2)" });
+            } 
+            else if (colorType === 'red-start') {
+                gsap.to([yearCounter, planeIcon], { color: "#8A1538" });
+                gsap.to(img, { filter: "grayscale(20%) contrast(1.1)" });
+                
+                const hugePulse = section.querySelector('.huge-pulse-effect');
+                if(hugePulse) {
+                    gsap.fromTo(hugePulse, 
+                        { width: 0, height: 0, opacity: 1 },
+                        { 
+                            width: "200vw", height: "200vw", // تكبير ضخم جداً
+                            opacity: 0, 
+                            duration: 1.5, 
+                            ease: "power2.out", 
+                            overwrite: true 
+                        }
+                    );
+                }
+                gsap.fromTo(img, { scale: 1 }, { scale: 1.15, duration: 0.25, yoyo: true, repeat: 1, ease: "power1.inOut", overwrite: "auto" });
+            }
+            else if (colorType === 'full-red') {
+                gsap.to([yearCounter, planeIcon], { color: "#8A1538" });
+                gsap.to(img, { filter: "grayscale(0%) contrast(1)" });
+            }
+        }
+    </script>
+</body>
+</html>
